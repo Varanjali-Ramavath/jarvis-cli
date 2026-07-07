@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+build/
+dist/
+
+# Speech model + audio artifacts (large binaries, fetched separately - see README)
+vosk-model-*/
+vosk-model-*.zip
+*.wav
