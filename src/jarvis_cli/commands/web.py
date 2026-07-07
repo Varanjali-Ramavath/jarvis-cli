@@ -16,19 +16,33 @@ KNOWN_SITES: dict[str, tuple[str, str]] = {
 
 
 class OpenWebsiteCommand(Command):
-    """Handles "open <site>" for a small, extensible table of known sites."""
+    """Handles "open <site>" for a small, extensible table of known sites.
+
+    The offline speech model consistently mishears "open" as "when" and
+    splits "youtube" into "you tube" (observed repeatedly in practice), so
+    both are tolerated here rather than requiring an exact transcription.
+    """
 
     name = "open_website"
+    _OPEN_TRIGGERS = ("open ", "when ")
+    _ASR_ALIASES = {"you tube": "youtube"}
 
     def matches(self, query: str) -> bool:
-        return query.startswith("open ") and self._site_for(query) is not None
+        query = self._normalize(query)
+        return query.startswith(self._OPEN_TRIGGERS) and self._site_for(query) is not None
 
     def execute(self, query: str, ctx: CommandContext) -> None:
+        query = self._normalize(query)
         site = self._site_for(query)
         assert site is not None  # guaranteed by matches()
         display_name, url = KNOWN_SITES[site]
         webbrowser.open(url)
         ctx.output.speak(f"Opening {display_name}")
+
+    def _normalize(self, query: str) -> str:
+        for heard, actual in self._ASR_ALIASES.items():
+            query = query.replace(heard, actual)
+        return query
 
     def _site_for(self, query: str) -> str | None:
         for site in KNOWN_SITES:

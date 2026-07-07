@@ -8,6 +8,22 @@ def test_open_website_matches_known_site():
     assert command.matches("open something obscure") is False
 
 
+def test_open_website_tolerates_common_asr_mishearings(monkeypatch, ctx, output):
+    opened = {}
+    monkeypatch.setattr(
+        "jarvis_cli.commands.web.webbrowser.open",
+        lambda url: opened.setdefault("url", url),
+    )
+    command = OpenWebsiteCommand()
+
+    assert command.matches("when you tube")
+
+    command.execute("when you tube", ctx)
+
+    assert opened["url"] == KNOWN_SITES["youtube"][1]
+    assert "YouTube" in output.transcript[0]
+
+
 def test_open_website_opens_correct_url(monkeypatch, ctx, output):
     opened = {}
     monkeypatch.setattr(
