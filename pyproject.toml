@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jarvis-cli"
+name = "jarvis-voice-assistant"
 version = "1.0.0"
 description = "An extensible, offline-capable voice assistant with a plugin-based command architecture."
 readme = "README.md"
@@ -23,6 +23,9 @@ dependencies = [
     "sounddevice>=0.4",
     "wikipedia>=1.4",
 ]
+
+[project.urls]
+Repository = "https://github.com/Varanjali-Ramavath/jarvis-cli"
 
 [project.optional-dependencies]
 dev = [
