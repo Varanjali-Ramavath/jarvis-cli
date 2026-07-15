@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -13,6 +14,20 @@ class CommandContext:
     """Dependencies a command may need while executing."""
 
     output: OutputEngine
+
+
+def contains_phrase(query: str, phrase: str) -> bool:
+    """Whole-word/phrase containment check.
+
+    Plain substring checks let short triggers like "hi" false-positive inside
+    unrelated words (e.g. "history"). Word-boundary matching avoids that while
+    still letting the phrase appear anywhere in the query.
+    """
+    return re.search(rf"\b{re.escape(phrase)}\b", query) is not None
+
+
+def matches_any(query: str, phrases: tuple[str, ...]) -> bool:
+    return any(contains_phrase(query, phrase) for phrase in phrases)
 
 
 class Command(ABC):

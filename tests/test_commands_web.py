@@ -24,6 +24,21 @@ def test_open_website_tolerates_common_asr_mishearings(monkeypatch, ctx, output)
     assert "YouTube" in output.transcript[0]
 
 
+def test_open_website_tolerates_typo(monkeypatch, ctx, output):
+    opened = {}
+    monkeypatch.setattr(
+        "jarvis_cli.commands.web.webbrowser.open",
+        lambda url: opened.setdefault("url", url),
+    )
+    command = OpenWebsiteCommand()
+
+    assert command.matches("oopen google cats")
+
+    command.execute("oopen google cats", ctx)
+
+    assert opened["url"] == KNOWN_SITES["google"][1]
+
+
 def test_open_website_opens_correct_url(monkeypatch, ctx, output):
     opened = {}
     monkeypatch.setattr(

@@ -24,7 +24,7 @@ class OpenWebsiteCommand(Command):
     """
 
     name = "open_website"
-    _OPEN_TRIGGERS = ("open ", "when ")
+    _OPEN_TRIGGERS = ("open ", "when ", "oopen ", "opne ")
     _ASR_ALIASES = {"you tube": "youtube"}
 
     def matches(self, query: str) -> bool:

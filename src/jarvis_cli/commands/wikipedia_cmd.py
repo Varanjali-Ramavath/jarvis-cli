@@ -11,13 +11,24 @@ logger = get_logger(__name__)
 
 
 class WikipediaCommand(Command):
+    """Handles explicit "wikipedia <topic>" lookups plus generic knowledge
+    questions ("what is X", "who is X", "define X") that have no dedicated
+    command of their own.
+    """
+
     name = "wikipedia"
+    _QUESTION_PREFIXES = ("what is ", "what's ", "who is ", "who's ", "what are ", "define ")
 
     def matches(self, query: str) -> bool:
-        return "wikipedia" in query
+        return "wikipedia" in query or query.startswith(self._QUESTION_PREFIXES)
 
     def execute(self, query: str, ctx: CommandContext) -> None:
-        topic = query.replace("wikipedia", "").strip()
+        topic = query.replace("wikipedia", "")
+        for prefix in self._QUESTION_PREFIXES:
+            if topic.startswith(prefix):
+                topic = topic[len(prefix):]
+                break
+        topic = topic.strip(" ?")
         if not topic:
             ctx.output.speak("What should I look up on Wikipedia?")
             return

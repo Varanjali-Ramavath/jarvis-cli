@@ -10,6 +10,27 @@ def test_greet_command(ctx, output):
     assert "Hello" in output.transcript[0]
 
 
+def test_greet_command_matches_bare_greetings_and_good_morning(ctx, output):
+    command = GreetCommand()
+    assert command.matches("hey")
+    assert command.matches("good morning")
+    assert command.matches("greet")
+
+
+def test_greet_command_does_not_match_inside_unrelated_words(ctx, output):
+    command = GreetCommand()
+    assert command.matches("what's the history of rome") is False
+
+
+def test_greet_command_answers_identity_question(ctx, output):
+    command = GreetCommand()
+    assert command.matches("what is your name")
+
+    command.execute("what is your name", ctx)
+
+    assert "JARVIS" in output.transcript[0]
+
+
 def test_help_command_lists_registered_names(ctx, output):
     command = HelpCommand(["time", "date"])
     assert command.matches("what can you do")

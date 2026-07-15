@@ -42,3 +42,18 @@ def test_wikipedia_command_prompts_when_topic_missing(ctx, output):
     WikipediaCommand().execute("wikipedia", ctx)
 
     assert "look up" in output.transcript[-1].lower()
+
+
+def test_wikipedia_command_matches_generic_questions():
+    command = WikipediaCommand()
+    assert command.matches("what is debate")
+    assert command.matches("who is barack obama")
+    assert command.matches("define entropy")
+
+
+def test_wikipedia_command_answers_generic_question(monkeypatch, ctx, output):
+    monkeypatch.setattr(wikipedia, "summary", lambda topic, sentences: f"Summary of {topic}")
+
+    WikipediaCommand().execute("what is debate", ctx)
+
+    assert output.transcript[-1] == "Summary of debate"
