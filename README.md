@@ -17,7 +17,7 @@ machine — with a text-mode fallback for demos, scripting, and CI.
   without a microphone.
 - **Config via environment** — every runtime setting (`JARVIS_MODEL_PATH`,
   `JARVIS_SAMPLE_RATE`, ...) is overridable without touching code.
-- **Fully tested** — 29 unit tests covering the registry, every command, the
+- **Fully tested** — 36 unit tests covering the registry, every command, the
   assistant loop, config, and CLI; zero reliance on real audio hardware.
 - **CI** — GitHub Actions runs `ruff`, `mypy`, and `pytest` on every push
   across Python 3.10–3.12.
@@ -49,6 +49,16 @@ each command trivially unit-testable.
 
 ## Installation
 
+Voice mode needs two system-level audio libraries that pip can't install —
+on Debian/Ubuntu:
+
+```bash
+sudo apt install portaudio19-dev espeak
+```
+
+(`portaudio19-dev` backs `sounddevice`'s microphone capture, `espeak` backs
+`pyttsx3`'s text-to-speech. Text mode doesn't need either.)
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -79,6 +89,20 @@ Say (or type) things like:
 - "search google for rust async"
 - "wikipedia ada lovelace"
 - "stop" / "exit" to shut down
+
+## Troubleshooting voice mode
+
+If JARVIS starts but never seems to hear you, or you never hear a spoken
+reply, check your OS audio config before assuming it's a code bug:
+
+- `--log-level INFO` prints "Listening..." and "Heard: ..." lines so you can
+  see whether speech is being captured at all.
+- Confirm your OS's **default audio output** is actually the device you're
+  listening on (e.g. `pactl get-default-sink` on Linux) — it may be routed
+  to a disconnected Bluetooth device instead of your speakers.
+- Confirm your **microphone isn't muted or over-boosted** — very high mic
+  gain can clip the signal into flat noise that Vosk can't recognize as
+  speech (check via `alsamixer` on Linux).
 
 ## Configuration
 
